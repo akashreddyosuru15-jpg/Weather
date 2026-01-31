@@ -64,7 +64,7 @@
             radPanel1.Controls.Add(radLabelConfirmPassword);
             radPanel1.Controls.Add(radLabelNewPassword);
             radPanel1.Dock = System.Windows.Forms.DockStyle.Right;
-            radPanel1.Location = new System.Drawing.Point(432, 0);
+            radPanel1.Location = new System.Drawing.Point(444, 0);
             radPanel1.Name = "radPanel1";
             radPanel1.Size = new System.Drawing.Size(368, 450);
             radPanel1.TabIndex = 0;
@@ -143,7 +143,7 @@
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(800, 450);
+            ClientSize = new System.Drawing.Size(812, 450);
             Controls.Add(radPanel1);
             Name = "ChangePasswordForm";
             Text = "ChangePasswordForm";

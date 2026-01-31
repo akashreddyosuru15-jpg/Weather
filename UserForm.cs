@@ -17,8 +17,7 @@ namespace Weather
         private readonly string deleteField = "DeleteData";
 
         private readonly string saveField = "SaveData";
-        private readonly string Deleted = "Deleted";
-        private string _editingColumnName = null;
+        
         private readonly int pageSize = 100;
         private int currentPage = 1;
         private int totalPages = 0;
@@ -37,13 +36,19 @@ namespace Weather
         private readonly HashSet<string> _editingColumns = new();
         private readonly Dictionary<string, HashSet<string>> _modifiedColumns = new();
 
-
-
         public UserForm()
         {
             InitializeComponent();
             UserDefinedEvents();
 
+            userDefinedEvents();
+            ConfigureGridView();
+            LoadUserData();
+            PopulateModifiedColumnsFromDatabase();
+        }
+
+        private void userDefinedEvents()
+        {
             EnableAutoWhite(radTextBoxUserId);
             EnableAutoWhite(radTextBoxUserName);
             EnableAutoWhite(radTextBoxPassword);
@@ -54,12 +59,7 @@ namespace Weather
             SetupPasswordToggle(radTextBoxPassword);
             SetupPasswordToggle(radTextBoxConfirmPassword);
 
-            ConfigureGridView();
-            LoadUserData();
-            PopulateModifiedColumnsFromDatabase();
         }
-
-
         private void LoadUserData(bool includeDeleted = false)
         {
 
@@ -155,7 +155,6 @@ namespace Weather
                 HideSensitiveColumns();
                 AddActionColumns();
                 FixActionColumnOrder();
-               
 
                 foreach (string col in _editableColumns)
                 {
@@ -278,7 +277,6 @@ namespace Weather
 
                 radGridViewUserForm.EnableAlternatingRowColor = false;
 
-
                 radGridViewUserForm.CellClick += radGridViewUserForm_CellClick;
                 radGridViewUserForm.CellBeginEdit += radGridViewUserForm_CellBeginEdit;
                 radGridViewUserForm.CellValueChanged += radGridViewUserForm_CellValueChanged;
@@ -344,7 +342,6 @@ namespace Weather
 
                 var cell = e.CellElement;
 
-
                 cell.BackColor = Color.White;
                 cell.ForeColor = Color.Black;
                 cell.Font = radGridViewUserForm.Font;
@@ -352,7 +349,6 @@ namespace Weather
                 cell.Padding = new Padding(4, 0, 4, 0);
                 cell.DrawFill = true;
                 cell.GradientStyle = GradientStyles.Solid;
-
 
                 var deletedDateValue = row.Cells[nameof(UserEntity.DeletedDate)]?.Value;
                 bool isDeleted = deletedDateValue != null && deletedDateValue is DateTime dt && dt > DateTime.MinValue;
@@ -380,7 +376,7 @@ namespace Weather
                 string id = row.Cells[nameof(UserEntity.LoginId)]?.Value?.ToString();
                 if (string.IsNullOrEmpty(id)) return;
 
-                
+
                 if (_editingRow == row && _editingColumns.Contains(e.Column.Name))
                 {
                     cell.BackColor = Color.Gold;
@@ -389,7 +385,6 @@ namespace Weather
                     return;
                 }
 
-                
                 if (_modifiedColumns.TryGetValue(id, out var cols) &&
                     cols.Contains(e.Column.Name))
                 {
@@ -397,8 +392,6 @@ namespace Weather
                     cell.ForeColor = Color.White;
                     cell.Font = new Font(cell.Font, FontStyle.Bold);
                 }
-
-            
             }
             catch (Exception ex)
             {
@@ -465,14 +458,21 @@ namespace Weather
                 var deletedDateValue = row.Cells[nameof(UserEntity.DeletedDate)]?.Value;
                 bool isDeleted = deletedDateValue != null && deletedDateValue is DateTime dt && dt > DateTime.MinValue;
 
-                if (isDeleted && (columnName == editField || columnName == deleteField))
+                if (isDeleted && (columnName == editField) )
                 {
-                    RadMessageBox.Show("Cannot edit or delete a deleted record.", "Information", MessageBoxButtons.OK, RadMessageIcon.Info);
+                    RadMessageBox.Show("Cannot edit  a deleted record.", "Information", MessageBoxButtons.OK, RadMessageIcon.Info);
                     return;
                 }
 
-                if (columnName == deleteField)
+                if (isDeleted && (columnName == deleteField))
                 {
+
+                    RadMessageBox.Show("Cannot delete  a deleted record.", "Information", MessageBoxButtons.OK, RadMessageIcon.Info);
+                    return;
+                }
+
+                    if (columnName == deleteField)
+                    {
                     var user = _context.Users.FirstOrDefault(u => u.LoginId == loginId);
                     if (user == null) return;
 
@@ -488,7 +488,7 @@ namespace Weather
                         ContactNumber = user.ContactNumber,
                         Email = user.Email,
                         CreatedBy = user.CreatedBy,
-                        CreatedDate=user.CreatedDate,
+                        CreatedDate = user.CreatedDate,
                         DeletedBy = Environment.UserName,
                         DeletedDate = DateTime.Now
                     };
@@ -520,7 +520,7 @@ namespace Weather
 
                             CancelEditingRow();
                         }
-                       
+
                         _editingRow = row;
 
                         string id = row.Cells[nameof(UserEntity.LoginId)].Value.ToString();
@@ -591,8 +591,6 @@ namespace Weather
 
                         row.Cells[editField].Value = editField;
 
-
-
                         radGridViewUserForm.TableElement.Update(GridUINotifyAction.Reset);
 
                         radGridViewUserForm.Refresh();
@@ -647,6 +645,8 @@ namespace Weather
                 radTextBoxContactNumber.Clear();
                 radTextBoxEmail.Clear();
                 radTextBoxUserId.Focus();
+
+                radButtonSave.Enabled = true;
             }
             catch (Exception ex)
             {
@@ -881,7 +881,6 @@ namespace Weather
 
         }
 
-
         private void SetupPasswordToggle(RadTextBox textBox)
         {
             try
@@ -942,7 +941,7 @@ namespace Weather
         {
             try
             {
-                textBox.BackColor = Color.MistyRose;
+                textBox.BackColor = Color.Red;
             }
             catch (Exception ex)
             {
@@ -1033,6 +1032,7 @@ namespace Weather
                 radTextBoxContactNumber.Text = row.Cells[nameof(UserEntity.ContactNumber)]?.Value?.ToString();
                 radTextBoxEmail.Text = row.Cells[nameof(UserEntity.Email)]?.Value?.ToString();
 
+                radButtonSave.Enabled = false;
 
             }
             catch (Exception ex)
@@ -1137,7 +1137,6 @@ namespace Weather
                 }
             }
         }
-
 
     }
 }

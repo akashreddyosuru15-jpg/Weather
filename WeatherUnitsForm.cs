@@ -8,7 +8,6 @@ using System.Windows.Forms;
 using Telerik.WinControls;
 using Telerik.WinControls.UI;
 
-
 namespace Weather.Entity
 {
     public partial class WeatherUnitsForm : Form
@@ -19,7 +18,6 @@ namespace Weather.Entity
         private readonly string saveField = "SaveData";
         private readonly string deleted = "Deleted";
         private readonly HashSet<string> _editingColumns = new HashSet<string>();
-
 
         private string _originalUnit;
         private string _originalUnitType;
@@ -417,30 +415,20 @@ namespace Weather.Entity
                 }
 
 
-                if (columnName == editField)
-                {
+                 if (columnName == editField)
+                 {
                     if (isDeleted)
                     {
                         RadMessageBox.Show("Editing is disabled for deleted records.", "Info", MessageBoxButtons.OK, RadMessageIcon.Info);
                         return;
                     }
 
-
-                    //if (_isEditingRow && row.Cells[editField].Value?.ToString() != saveField)
-                    //{
-                    //    RadMessageBox.Show("Finish editing the current row before editing another.", "Info",MessageBoxButtons.OK,RadMessageIcon.Info );
-                    //    return;
-                    //}
-
                     if (row.Cells[editField].Value?.ToString() == editField)
                     {
                         if (_editingRow != null && _editingRow != row)
                         {
                             var result = RadMessageBox.Show(
-                                "You have unsaved changes.\n\nDo you want to discard them and edit another row?",
-                                "Unsaved Changes",
-                                MessageBoxButtons.YesNo,
-                                RadMessageIcon.Question);
+                                "You have unsaved changes.\n\nDo you want to discard them and edit another row?","Unsaved Changes",MessageBoxButtons.YesNo,RadMessageIcon.Question);
 
                             if (result == DialogResult.No)
                             {
@@ -449,6 +437,7 @@ namespace Weather.Entity
                             }
                             CancelEditingRow();
                         }
+
                         _editingRow = row;
                         _isEditingRow = true;
                         radGridViewUnits.ReadOnly = false;
@@ -458,14 +447,12 @@ namespace Weather.Entity
                         _originalUnitType = row.Cells[nameof(UnitEntity.UnitType)]?.Value?.ToString();
                         _originalUnitSymbol = row.Cells[nameof(UnitEntity.UnitSymbol)]?.Value?.ToString();
 
-
                         foreach (string col in editableColumns)
                             row.Cells[col].ReadOnly = false;
 
                         row.Cells[editField].Value = saveField;
                         radGridViewUnits.CurrentRow = row;
                     }
-
 
                     else if (row.Cells[editField].Value?.ToString() == saveField)
                     {
@@ -757,6 +744,7 @@ namespace Weather.Entity
         {
             try
             {
+                
                 radTextBoxUnit.Clear();
                 radTextBoxUnitType.Clear();
                 radTextBoxUnitSymbol.Clear();
@@ -766,6 +754,8 @@ namespace Weather.Entity
                 radTextBoxModifiedDate.Clear();
 
                 SetUiSaveButtonState(true);
+
+                radButtonSave.Enabled = true;
             }
             catch (Exception ex)
             {
@@ -844,6 +834,7 @@ namespace Weather.Entity
                     ? Convert.ToDateTime(row.Cells[nameof(UnitEntity.ModifiedDate)].Value)
                         .ToString("yyyy-MM-dd HH:mm")
                     : "";
+                radButtonSave.Enabled = false;
             }
             catch (Exception ex)
             {

@@ -17,21 +17,25 @@ namespace Weather
         {
             InitializeComponent();
             radTextBoxPassword.UseSystemPasswordChar = true;
-            radTextBoxConfirmPassword.UseSystemPasswordChar = true;
+
+            userDefinedEvents();
+           
+        }
+        private void userDefinedEvents()
+        {
             SetupPasswordToggle(radTextBoxPassword);
-            SetupPasswordToggle(radTextBoxConfirmPassword);
+
             EnableAutoWhite(radTextBoxUserId);
             EnableAutoWhite(radTextBoxPassword);
-            EnableAutoWhite(radTextBoxConfirmPassword);
-        }
 
+        }
         private void radButtonLogin_Click(object sender, EventArgs e)
         {
             try
             {
                 string loginId = radTextBoxUserId.Text.Trim();
                 string password = radTextBoxPassword.Text.Trim();
-                string confirmPassword = radTextBoxConfirmPassword.Text.Trim();
+                
 
                 if (!HighlightMandatoryFields())
                 {
@@ -47,34 +51,29 @@ namespace Weather
 
                 if (!IsValidPassword(password))
                 {
-                    RadMessageBox.Show(
-                        "Password must:\n" +
-                        "- Be 12 or 16 characters long\n" +
-                        "- Contain letters, numbers, and special characters",
-                        "Invalid Password");
-                    return;
+                    RadMessageBox.Show(  "Password must:\n" +  "- Be at least 8 characters long\n" +  "- Contain letters, numbers, and special characters",  "Invalid Password");
                 }
 
-                if (password != confirmPassword)
-                {
-                    RadMessageBox.Show("Password and Confirm Password do not match", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
-                    return;
-                }
 
-                var user = _context.Users
-                   .FirstOrDefault(u => u.LoginId == loginId && u.DeletedDate == null);
-
-
+                var user = _context.Users.FirstOrDefault(u =>
+                        u.LoginId == loginId &&
+                        u.Password == password &&  
+                        u.DeletedDate == null
+                          );
                 if (user != null)
                 {
-
-                    RadMessageBox.Show("Login successful", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show("Login successful", "Success");
                     this.DialogResult = DialogResult.OK;
                     this.Close();
                 }
                 else
                 {
-                    RadMessageBox.Show("Invalid User ID or Password", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show(
+                        "Invalid User ID or Password",
+                        "Error",
+                        MessageBoxButtons.OK,
+                        RadMessageIcon.Error
+                    );
                 }
             }
             catch (Exception ex)
@@ -178,11 +177,11 @@ namespace Weather
         {
             try
             {
-                if (!(password.Length == 12 || password.Length == 16))
+                if (password.Length < 8)
                     return false;
 
                 return Regex.IsMatch(password,
-                    @"^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]+$");
+                    @"^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&]).+$");
             }
             catch (Exception ex)
             {
@@ -294,7 +293,7 @@ namespace Weather
             {
               radTextBoxUserId,
               radTextBoxPassword,
-              radTextBoxConfirmPassword
+             
              };
 
             foreach (var field in fields)

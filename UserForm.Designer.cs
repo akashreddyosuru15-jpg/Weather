@@ -101,9 +101,9 @@
             radPanel1.Controls.Add(radLabelPassword);
             radPanel1.Controls.Add(radLabel1UserId);
             radPanel1.Dock = System.Windows.Forms.DockStyle.Right;
-            radPanel1.Location = new System.Drawing.Point(491, 0);
+            radPanel1.Location = new System.Drawing.Point(502, 0);
             radPanel1.Name = "radPanel1";
-            radPanel1.Size = new System.Drawing.Size(500, 704);
+            radPanel1.Size = new System.Drawing.Size(489, 704);
             radPanel1.TabIndex = 0;
             // 
             // radTextBoxEmail
@@ -171,7 +171,7 @@
             // 
             // radButtonAdd
             // 
-            radButtonAdd.Location = new System.Drawing.Point(82, 332);
+            radButtonAdd.Location = new System.Drawing.Point(46, 332);
             radButtonAdd.Name = "radButtonAdd";
             radButtonAdd.Size = new System.Drawing.Size(84, 24);
             radButtonAdd.TabIndex = 10;
@@ -180,7 +180,7 @@
             // 
             // radButtonDelete
             // 
-            radButtonDelete.Location = new System.Drawing.Point(349, 332);
+            radButtonDelete.Location = new System.Drawing.Point(295, 332);
             radButtonDelete.Name = "radButtonDelete";
             radButtonDelete.Size = new System.Drawing.Size(84, 24);
             radButtonDelete.TabIndex = 9;
@@ -189,7 +189,7 @@
             // 
             // radButtonSave
             // 
-            radButtonSave.Location = new System.Drawing.Point(213, 332);
+            radButtonSave.Location = new System.Drawing.Point(173, 332);
             radButtonSave.Name = "radButtonSave";
             radButtonSave.Size = new System.Drawing.Size(84, 24);
             radButtonSave.TabIndex = 7;
@@ -243,7 +243,7 @@
             radGridViewUserForm.MasterTemplate.AutoSizeColumnsMode = Telerik.WinControls.UI.GridViewAutoSizeColumnsMode.Fill;
             radGridViewUserForm.MasterTemplate.ViewDefinition = tableViewDefinition1;
             radGridViewUserForm.Name = "radGridViewUserForm";
-            radGridViewUserForm.Size = new System.Drawing.Size(489, 702);
+            radGridViewUserForm.Size = new System.Drawing.Size(500, 702);
             radGridViewUserForm.TabIndex = 1;
             radGridViewUserForm.SelectionChanged += radGridViewUserForm_SelectionChanged;
             // 
@@ -257,8 +257,8 @@
             // 
             radScrollablePanel1.PanelContainer.Controls.Add(radPanel2);
             radScrollablePanel1.PanelContainer.Controls.Add(radGridViewUserForm);
-            radScrollablePanel1.PanelContainer.Size = new System.Drawing.Size(489, 702);
-            radScrollablePanel1.Size = new System.Drawing.Size(491, 704);
+            radScrollablePanel1.PanelContainer.Size = new System.Drawing.Size(500, 702);
+            radScrollablePanel1.Size = new System.Drawing.Size(502, 704);
             radScrollablePanel1.TabIndex = 1;
             // 
             // radPanel2
@@ -270,7 +270,7 @@
             radPanel2.Dock = System.Windows.Forms.DockStyle.Bottom;
             radPanel2.Location = new System.Drawing.Point(0, 645);
             radPanel2.Name = "radPanel2";
-            radPanel2.Size = new System.Drawing.Size(489, 57);
+            radPanel2.Size = new System.Drawing.Size(500, 57);
             radPanel2.TabIndex = 2;
             // 
             // radButtonNext
@@ -293,7 +293,7 @@
             // 
             // radCheckBoxIncludeDeletedRows
             // 
-            radCheckBoxIncludeDeletedRows.Location = new System.Drawing.Point(57, 19);
+            radCheckBoxIncludeDeletedRows.Location = new System.Drawing.Point(83, 19);
             radCheckBoxIncludeDeletedRows.Name = "radCheckBoxIncludeDeletedRows";
             radCheckBoxIncludeDeletedRows.Size = new System.Drawing.Size(15, 15);
             radCheckBoxIncludeDeletedRows.TabIndex = 1;
@@ -301,7 +301,7 @@
             // 
             // radLabel1
             // 
-            radLabel1.Location = new System.Drawing.Point(88, 16);
+            radLabel1.Location = new System.Drawing.Point(104, 19);
             radLabel1.Name = "radLabel1";
             radLabel1.Size = new System.Drawing.Size(114, 18);
             radLabel1.TabIndex = 0;

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Telerik.WinControls;
 using Telerik.WinControls.UI;
@@ -17,14 +18,10 @@ namespace Weather
         {
             InitializeComponent();
 
-            EnableAutoWhite(radTextBoxNewPassword);
-            EnableAutoWhite(radTextBoxConfirmPassword);
-
             radTextBoxNewPassword.UseSystemPasswordChar = true;
             radTextBoxConfirmPassword.UseSystemPasswordChar = true;
 
-            SetupPasswordToggle(radTextBoxNewPassword);
-            SetupPasswordToggle(radTextBoxConfirmPassword);
+            userdefinedevents();
 
             if (user != null)
             {
@@ -32,6 +29,13 @@ namespace Weather
             }
         }
 
+        private void userdefinedevents()
+        {
+            EnableAutoWhite(radTextBoxNewPassword);
+            EnableAutoWhite(radTextBoxConfirmPassword);
+            SetupPasswordToggle(radTextBoxNewPassword);
+            SetupPasswordToggle(radTextBoxConfirmPassword);
+        }
         private void SetupPasswordToggle(RadTextBox textBox)
         {
             try
@@ -92,7 +96,7 @@ namespace Weather
         {
             try
             {
-                textBox.BackColor = Color.MistyRose;
+                textBox.BackColor = Color.Red;
             }
             catch (Exception ex)
             {
@@ -112,32 +116,6 @@ namespace Weather
             }
         }
 
-        private bool HighlightMandatoryFields()
-        {
-            bool valid = true;
-
-            RadTextBox[] fields =
-            {
-               radTextBoxNewPassword,
-               radTextBoxConfirmPassword
-              };
-
-            foreach (var field in fields)
-            {
-                if (string.IsNullOrWhiteSpace(field.Text))
-                {
-                    MarkInvalid(field);
-                    valid = false;
-                }
-                else
-                {
-                    MarkValid(field);
-                }
-            }
-
-            return valid;
-        }
-
         private void EnableAutoWhite(RadTextBox textBox)
         {
             try
@@ -154,6 +132,31 @@ namespace Weather
             }
         }
 
+        private bool ValidatePasswordFields()
+        {
+            bool valid = true;
+
+            RadTextBox[] fields =
+            {
+               radTextBoxNewPassword,
+               radTextBoxConfirmPassword
+                    };
+
+            foreach (var field in fields)
+            {
+                if (string.IsNullOrWhiteSpace(field.Text))
+                {
+                    MarkInvalid(field);
+                    valid = false;
+                }
+                else
+                {
+                    MarkValid(field);
+                }
+            }
+
+            return valid;
+        }
         private void radButtonUpdate_Click(object sender, EventArgs e)
         {
 
@@ -170,12 +173,13 @@ namespace Weather
                 string contactNumber = radTextBoxContactNumber.Text.Trim();
                 string email = radTextBoxEmail.Text.Trim();
 
-                if (!HighlightMandatoryFields())
+
+                if (!ValidatePasswordFields())
                 {
-                    RadMessageBox.Show("All fields are mandatory", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show("Password fields are mandatory",
+                    "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
                     return;
                 }
-
 
                 if (newPassword != confirmPassword)
                 {
@@ -186,35 +190,35 @@ namespace Weather
 
                 if (!IsValidNewPassword(newPassword))
                 {
-                    RadMessageBox.Show("Password must be 12 or 16 characters, contain at least one letter, one number, and one special character (@$!%*#?&)", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show( "Password must:\n" + "- Be at least 8 characters long\n" + "- Contain letters, numbers, and special characters", "Invalid Password");
                     return;
                 }
 
-
-                if (!IsValidContactNumber(contactNumber))
+                if (!string.IsNullOrWhiteSpace(contactNumber) &&!IsValidContactNumber(contactNumber))
                 {
-                    RadMessageBox.Show("Contact number must be exactly 10 digits", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show( "Contact number must be exactly 10 digits", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
                     return;
                 }
 
-                if (!IsValidEmail(email))
+              
+                if (!string.IsNullOrWhiteSpace(email) && !IsValidEmail(email))
                 {
-                    RadMessageBox.Show("Please enter a valid email", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
+                    RadMessageBox.Show( "Please enter a valid email", "Error", MessageBoxButtons.OK, RadMessageIcon.Error);
                     return;
                 }
 
+                bool passwordChanged = _user.Password != newPassword;
+                bool contactChanged = !string.IsNullOrWhiteSpace(contactNumber)
+                && _user.ContactNumber != contactNumber;
+                bool emailChanged = !string.IsNullOrWhiteSpace(email)
+                && _user.Email != email;
 
-                bool isChanged =
-                    _user.Password != newPassword ||
-                    _user.ContactNumber != contactNumber ||
-                    _user.Email != email;
-
-                if (!isChanged)
+                if (!passwordChanged && !contactChanged && !emailChanged)
                 {
-                    RadMessageBox.Show("No changes detected. Please modify at least one field before updating.", "Info", MessageBoxButtons.OK, RadMessageIcon.Info);
+                    RadMessageBox.Show("No changes detected",
+                    "Info", MessageBoxButtons.OK, RadMessageIcon.Info);
                     return;
                 }
-
 
                 var history = new DeleteModifiedUser
                 {
@@ -223,15 +227,24 @@ namespace Weather
                     Password = _user.Password,
                     ContactNumber = _user.ContactNumber,
                     Email = _user.Email,
+                    CreatedBy=Environment.UserName,
+                    CreatedDate = DateTime.Now,
                     ModifiedBy = Environment.UserName,
                     ModifiedDate = DateTime.Now
                 };
                 _context.DeleteModifiedUsers.Add(history);
 
+                if (passwordChanged)
+                    _user.Password = newPassword;
 
-                _user.Password = newPassword;
-                _user.ContactNumber = contactNumber;
-                _user.Email = email;
+
+                if (contactChanged)
+                    _user.ContactNumber = contactNumber;
+
+
+                if (emailChanged)
+                    _user.Email = email;
+
                 _user.ModifiedBy = Environment.UserName;
                 _user.ModifiedDate = DateTime.Now;
 
@@ -263,21 +276,20 @@ namespace Weather
 
         private bool IsValidNewPassword(string password)
         {
-            if (password.Length != 12 && password.Length != 16)
+            try
+            {
+                if (password.Length < 8)
+                    return false;
+
+                return Regex.IsMatch(password,
+                    @"^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&]).+$");
+            }
+            catch (Exception ex)
+            {
+                RadMessageBox.Show($"Error validating password: {ex.Message}");
                 return false;
-
-            return System.Text.RegularExpressions.Regex.IsMatch(
-                password,
-                @"^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]+$"
-            );
+            }
         }
-
-
-
-
-
-
-
     }
 }
 
